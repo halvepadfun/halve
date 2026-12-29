@@ -5,7 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 // Only normal launches registered with these terms participate. No request
 // field, wallet change, token metadata or operator restart can set a recipient.
 export const platformTerms = Object.freeze({
-  platformWallet: "6uj2MAThWWMENtcFgBFrnRSwbS4Nrs3Q18ec4uBHCCZ8",
+  platformWallet: "5RrVsNQtt7w1BTMLYa2GdfuUMgdiKgEsJyQpAbfkxNL9",
   platformBps: 50,
 });
 

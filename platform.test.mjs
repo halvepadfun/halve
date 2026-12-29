@@ -17,7 +17,7 @@ const cut = (volume, overrides={}) => platformCut({plan, source, claim:"a", amou
 
 test("no platform charge for legacy pools, fixed recipient for registered pools", async () => {
   assert.deepEqual(await cut(1n,{plan:{}}),{});
-  assert.equal(plan.platformWallet,"6uj2MAThWWMENtcFgBFrnRSwbS4Nrs3Q18ec4uBHCCZ8");
+  assert.equal(plan.platformWallet,"5RrVsNQtt7w1BTMLYa2GdfuUMgdiKgEsJyQpAbfkxNL9");
   assert(PublicKey.isOnCurve(plan.platformWallet));
   for (const change of [{platformBps:51},{platformWallet:plan.pool},{network:"devnet"}])
     await assert.rejects(cut(1n,{plan:{...plan,...change}}));

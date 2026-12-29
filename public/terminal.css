@@ -1091,3 +1091,42 @@ dialog.portfolio {
   .tapeHead [role=tab] i {display:none}
   .tapeHead [role=tab] {font-size:11px}
 }
+.fullMint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0;
+  padding: 11px 13px;
+  font: 13px M, monospace;
+  text-align: left;
+}
+.fullMint span {
+  overflow-wrap: anywhere;
+}
+.fullMint i {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.outTrade {
+  display: block;
+  padding: 13px;
+  text-align: center;
+}
+.manualNote {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid #ffcf5066;
+}
+.manualNote b {
+  color: #ffcf50;
+}
+.terminal .eraDetail > div a,
+.terminal .manualNote a {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+}

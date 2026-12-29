@@ -344,6 +344,36 @@ test("launch UI loads when wallet extensions already own global names", async ()
   assert.match($("#fields").innerHTML, /Ticker/);
 });
 
+test("HALVE's own coin shows its config and says the halvings are done by hand", async () => {
+  const { mintName, fixedTerms, coinId } = await import("./own-coin.mjs");
+  const { feeAt } = await import("./public/live.js");
+  const text = (s) => Buffer.concat([Buffer.from(Uint32Array.of(s.length).buffer), Buffer.from(s)]);
+  const meta = Buffer.concat([Buffer.alloc(64), text("Halve"), text("HALVE"), text("https://halve.example/m.json"), Buffer.alloc(4)]);
+  const head = (type, size) => Buffer.from(Uint16Array.of(type, size).buffer);
+  const mint = Buffer.concat([Buffer.alloc(166), head(18, 64), Buffer.alloc(64), head(19, meta.length), meta]);
+  assert.deepEqual(mintName(mint), ["Halve", "HALVE", "https://halve.example/m.json"]);
+  assert.throws(() => mintName(Buffer.alloc(82)));
+  const terms = fixedTerms({
+    poolFees: { baseFee: { baseFeeMode: 0, cliffFeeNumerator: 880000000n, firstFactor: 100, secondFactor: 3n, thirdFactor: 8500000n }, dynamicFee: { initialized: 1 } },
+    migratedPoolFeeBps: 300, creatorTradingFeePercentage: 70, creatorLiquidityPercentage: 0,
+    creatorPermanentLockedLiquidityPercentage: 0, feeClaimer: "wallet",
+  });
+  assert.deepEqual([0, 2, 3, 150, 300, 9999].map((t) => feeAt(terms, 1000, 1000 + t)), [8800, 8800, 8715, 4550, 300, 300]);
+  assert.match(coinId("mint"), /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/);
+  assert.match(read("terminal.js"), /Done by hand[^`]+No program enforces it/);
+  const { createCollectors } = await import("./collectors.mjs");
+  const workers = createCollectors(".", { env: { HALVE_MAINNET: "enabled" }, service: () => assert.fail("own coin has no worker") });
+  workers.ensure({ id: "x", ownCoin: true, state: "complete" });
+  assert.equal(workers.get("x"), undefined);
+});
+test("new launches stop at the limit, own coin and old drafts take no place", async () => {
+  const { launchPlaces } = await import("./operator.mjs");
+  const jobs = [{ state: "complete", created: 1 }, { state: "config", created: 9e6 }, { state: "config", created: 1 }, { state: "complete", ownCoin: true, created: 1 }];
+  assert.equal(launchPlaces(jobs, { HALVE_MAX_TOKENS: "3" }, 1e7), 1);
+  assert.equal(launchPlaces(jobs, { HALVE_MAX_TOKENS: "2" }, 1e7), 0);
+  assert.equal(launchPlaces([], {}, 1e7), 25);
+  assert.throws(() => launchPlaces([], { HALVE_MAX_TOKENS: "many" }));
+});
 test("pages have plain addresses and private files never fall back to the site", async () => {
   const { isPage } = await import("./public/route.js");
   for (const path of ["/", "/docs", "/docs/5", "/simulator", "/how", "/explore", "/run/hvs", "/source", "/docs/"])

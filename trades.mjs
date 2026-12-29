@@ -186,9 +186,11 @@ async function readStats(plan) {
       return a / 1e6 * price + b / 1e9;
     });
   }
-  const holders = rpc.getProgramAccounts(token,{
+  // Token-2022 accounts differ in size, so they are told apart by the account type byte.
+  const program = plan.tokenProgram ?? token;
+  const holders = rpc.getProgramAccounts(program,{
     encoding:"base64",commitment:"confirmed",dataSlice:{offset:32n,length:40n},
-    filters:[{dataSize:165n},{memcmp:{offset:0n,bytes:plan.mint,encoding:"base58"}}],
+    filters:[program===token ? {dataSize:165n} : {memcmp:{offset:165n,bytes:"3",encoding:"base58"}},{memcmp:{offset:0n,bytes:plan.mint,encoding:"base58"}}],
   }).send({abortSignal:AbortSignal.timeout(7000)}).then(rows=>holderSnapshot(rows,vaults));
   const [pool,owners] = await Promise.allSettled([liquidity,holders]);
   return {stage,liquidity:pool.value ?? null,supply, sampledAt:Date.now(),
@@ -208,7 +210,7 @@ export async function balances(plan, owner) {
   const [ata] = await findAssociatedTokenPda({
     mint: plan.mint,
     owner: kit.address(owner),
-    tokenProgram: token,
+    tokenProgram: plan.tokenProgram ?? token,
   });
   const {
     value: [wallet, asset],
@@ -221,7 +223,7 @@ export async function balances(plan, owner) {
   return {
     sol: String(wallet?.lamports ?? 0),
     tokens:
-      asset?.owner === token
+      asset?.owner === (plan.tokenProgram ?? token)
         ? Buffer.from(asset.data[0], "base64").readBigUInt64LE(64).toString()
         : "0",
   };

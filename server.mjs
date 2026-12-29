@@ -1,4 +1,5 @@
 import { serverOrigin, acceptsHost, acceptsPost } from "./origin.mjs";
+import { coinRow } from "./coin.mjs";
 import { isPage } from "./public/route.js";
 import http from "node:http";
 import fs from "node:fs";
@@ -113,6 +114,7 @@ http
           .readFileSync(file, "utf8")
           .replace(" data-sandbox", trial ? " data-trial" : ownerMode ? ' data-owner-launch' + (status().metadataUpload ? '' : ' data-no-upload') : "")
           .replace("</body>", trial ? '<script type="module" src="/trial-client.js"></script></body>' : "</body>")
+          .replace("<!-- coin -->", coinRow)
           .replaceAll("SOLANA DEVNET", "SOLANA MAINNET")
           .replace(
             "TEST TOKENS · NO CASH VALUE",

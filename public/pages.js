@@ -22,6 +22,7 @@ $("#page").addEventListener("click", (event) => {
   const copy = event.target.closest("button[data-copy]");
   if (copy) copyValue(copy);
 });
+document.querySelector(".coinRow button")?.addEventListener("click", (event) => copyValue(event.currentTarget));
 const pages = [
   ["launch", "rocket", "Launch"],
   ["simulator", "calculator", "Simulator"],
@@ -451,7 +452,7 @@ function runView(plan, tx, fees, local, id, stage) {
   return (
     '<div class="overview">' +
     panel("Token record", record) +
-    panel("Settlements <small>LAMPORTS</small>", settlements) +
+    (plan?.router ? panel("Settlements <small>LAMPORTS</small>", settlements) : "") +
     "</div>" +
     panel(
       "Transaction log <small>" + tx.length + " TX</small>",
@@ -643,7 +644,7 @@ function launchCard(t) {
       ${tokenSummary(t) ? `<p class="cardDescription">${esc(tokenSummary(t))}</p>` : ""}
       <div class="cardStats">
         <div><small>Market cap</small><strong title="Pool price · ${sol(last?.price)}">${usd(last ? cap(t) : null)}</strong></div>
-        <div><small>Dev floor</small><strong>${t.policy.floorBps / 100}%</strong></div>
+        <div><small>${t.fixed ? "Planned floor" : "Dev floor"}</small><strong>${t.policy.floorBps / 100}%</strong></div>
       </div>
     </a>
     <div class="mintRow"><button data-copy="${esc(mint)}" title="Copy mint address" aria-label="Copy mint for ${esc(t.symbol)}">${icon("copy")}<span title="${esc(mint)}">${esc(mint.slice(0, 5))}…${esc(mint.slice(-5))}</span></button><a href="/run/${esc(t.id)}" aria-label="View ${esc(t.symbol)}">↗</a></div>

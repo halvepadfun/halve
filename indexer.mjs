@@ -150,6 +150,7 @@ export function openIndex(path, decode = decodePrice) {
     live,
     db,
     save: (j) => write.run(j.id, JSON.stringify(j)),
+    remove: (id) => ["jobs", "prices", "swaps"].forEach((t) => db.prepare("DELETE FROM " + t + " WHERE id=?").run(id)),
     get: (id) => JSON.parse(select.get(id)?.data || "null"),
     all: () =>
       db

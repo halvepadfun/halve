@@ -55,6 +55,8 @@ Out of what a pool earns, Meteora's protocol fee comes off first. Then HALVE tak
 
 The bonding curve, the pool and the locked liquidity are Meteora programs on Solana. **The halving schedule is not enforced by a program.** A worker run by HALVE collects the fees and pays them out by the stored plan. If the worker stops, payouts wait. What it does is public: each payout is an ordinary Solana transaction, and the token page lists them next to the plan so the numbers can be added up.
 
+HALVE's own coin works differently. Meteora pays its fees straight to the creator's wallet and the HALVE fee wallet, and the team does the hourly halvings by hand and posts the transactions on [X](https://x.com/halvedotfun).
+
 ## Run it
 
 You need [Node.js 24](https://nodejs.org/).
@@ -80,6 +82,7 @@ Setting up a server is covered in [ops/README.md](ops/README.md).
 | `platform.mjs`, `creator-payments.mjs` | HALVE's 0.5% and the creator's payouts |
 | `launch-mainnet.mjs`, `mainnet.mjs`, `curve.mjs` | Building and checking a launch, the curve's settings |
 | `indexer.mjs`, `trades.mjs`, `market.mjs` | Reading swaps and prices from the chain |
+| `coin.mjs`, `own-coin.mjs` | HALVE's own coin: its Meteora config, its address and its record read from the chain |
 | `ops/` | Server setup and checks |
 | `evidence.jsonl` | Receipts of a full test run on Solana Devnet; `npm run verify` reads them back from the chain |
 | `*.test.mjs` | Tests |
@@ -88,4 +91,4 @@ Setting up a server is covered in [ops/README.md](ops/README.md).
 
 Bugs and questions go to [issues](https://github.com/halvepadfun/halve/issues). Security problems go through [a private report](SECURITY.md).
 
-The code is public to be read and checked. It has no open-source license yet. Fonts, icons and wallet logos keep their own licenses, which are in the `*-LICENSE.txt` files.
+The code is public to be read and checked. It has no open-source license yet. Fonts, icons and wallet logos keep their own licenses, which are in [`licenses/`](licenses).

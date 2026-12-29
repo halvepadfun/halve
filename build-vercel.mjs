@@ -20,7 +20,7 @@ for(const file of fs.readdirSync("public")) {
   if(!/^[a-z0-9-]+\.(js|css|svg|woff2)$/i.test(file)||file==="hvs.js") continue;
   copy("public/"+file,"public/"+file);
 }
-for (const name of fs.readdirSync(".").filter(f=>f.endsWith("-LICENSE.txt"))) copy(name,"public/"+name);
+for (const name of fs.readdirSync("licenses")) copy("licenses/"+name,"public/"+name.replace(".txt","-LICENSE.txt"));
 copy("node_modules/@solana/web3.js/lib/index.iife.min.js","public/solana.js");
 copy("node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.mjs","public/chart-lib.js");
 const html=fs.readFileSync("public/index.html","utf8")

@@ -12,11 +12,11 @@ const stage = join(temp, "HALVE");
 // Include only runtime entry points and their support files. Never copy a working tree.
 const files = [
   "package.json", "package-lock.json", "policy.json", "MAINNET.md",
-  ...("server service collectors collector worker operator trial pool net keys ledger " +
+  ...("server service coin own-coin collectors collector worker operator trial pool net keys ledger " +
       "launch-mainnet mainnet market trades routes split origin pinata metadata platform " +
       "creator-payments portfolio side-fees indexer usd curve rpc-context setup-mainnet")
     .split(" ").map(name => name + ".mjs"),
-  ...readdirSync(root).filter(name => /^[\w-]+-LICENSE\.txt$/.test(name)),
+  ...readdirSync(join(root, "licenses")).filter(name => /^[\w-]+\.txt$/.test(name)).map(name => "licenses/" + name),
   ...readdirSync(join(root, "public"))
     .filter(name => /^[\w-]+\.(?:html|css|js|svg|woff2)$|^source\.zip$/.test(name))
     .map(name => "public/" + name),

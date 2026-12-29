@@ -1,10 +1,12 @@
+import { coin } from "./coin.mjs";
+import { readCoin, coinId } from "./own-coin.mjs";
 import { trial, localServer, trialRoot, localWalletAction, checkOperator, openTrial, pairCreator, fundingPlan } from "./trial.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createCollectors } from "./collectors.mjs";
 import { createHash } from "node:crypto";
 import { PublicKey } from "@solana/web3.js";
-import { ready, ownerMode, publicLaunches, creatorAllowed } from "./operator.mjs";
+import { ready, ownerMode, publicLaunches, creatorAllowed, launchPlaces } from "./operator.mjs";
 import {
   verify,
   challenge,
@@ -44,7 +46,9 @@ export function status(creator) {
     signing: setup.enabled,
     portfolio: true,
     batchLaunch: setup.enabled && !trial,
+    ...(setup.enabled && !localServer ? { launchPlaces: launchPlaces(index.all()) } : {}),
     maxSlippageBps: 2000,
+    halve: coin,
   };
 }
 function listing(j, detail = false) {
@@ -64,6 +68,7 @@ function listing(j, detail = false) {
     sellFeeBps,
     twitter,
     website,
+    fixed,
   } = j;
   const events = [...j.events, plan];
   if (detail) {
@@ -90,6 +95,7 @@ function listing(j, detail = false) {
     sellFeeBps,
     twitter,
     website,
+    ...(fixed ? { fixed } : {}),
     thumbnail: imageUrl,
     events,
     mode: "launch",
@@ -140,8 +146,24 @@ async function refresh(job) {
     void index.poll(job);
   }
 }
-let cycle=0;
+let cycle=0, looking=false;
+// The coin's record appears by itself after its pool does. Another address in the settings replaces it.
+for (const job of index.all())
+  if (job.ownCoin && job.plan.mint !== coin.mint) index.remove(job.id);
+async function findCoin() {
+  if (localServer || !coin.mint || looking || index.get(coinId(coin.mint))) return;
+  looking = true;
+  try {
+    const job = await readCoin();
+    if (job) index.save(job);
+  } catch (e) {
+    console.warn("Coin record deferred", e.message.replace(/https?:\/\/\S+/g, "[rpc]").slice(0, 120));
+  } finally {
+    looking = false;
+  }
+}
 function sync() {
+  if (cycle%7===0) void findCoin();
   for (const job of index.all()) {
     try {
       if (job.pending) {
@@ -187,7 +209,7 @@ export async function dispatch(method, url, data, host) {
     const owner = data.get("owner");
     if (!PublicKey.isOnCurve(owner)) throw Error("Invalid wallet");
     const jobs = index.all().filter(j=>j.state==="complete");
-    const payouts = jobs.filter(j=>j.owner===owner)
+    const payouts = jobs.filter(j=>j.owner===owner && !j.ownCoin)
       .map(j=>rewards(j, workers.get(j.id)?.info,listing(j,true).events));
     try {
       const assets=await holdings(owner,jobs.map(j=>({...j,price:index.history(j.id,1)[0]?.price})));
@@ -215,6 +237,8 @@ export async function dispatch(method, url, data, host) {
     );
   if (trial && !read && ["challenge", "prepare"].includes(action) && index.all().length)
     throw Error("One test only. Resume your existing launch.");
+  if (!read && !localServer && (action === "challenge" || url === "/api/launch-batch") && !launchPlaces(index.all()))
+    throw Error("All launch places are taken for now. Please try again later.");
   if (!read && action === "challenge") return challenge(data, host);
   if (!read && !trial && url==="/api/launch-batch") return planBatch(data);
   if (!read && action === "prepare") {
@@ -283,6 +307,7 @@ export async function dispatch(method, url, data, host) {
         Number(data.get("bps")),
       );
   } else {
+    if (job.ownCoin) throw Error("Trade this token on Solana exchanges.");
     if (action === "confirmation") {
       const result = await confirmation(data.signature, plan, data.owner, data.validHeight);
       if (result.fill) {

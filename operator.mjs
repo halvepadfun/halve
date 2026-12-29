@@ -11,6 +11,14 @@ export function publicLaunches(env = process.env) {
     return url.protocol === "https:" && url.origin === env.HALVE_ORIGIN;
   } catch { return false; }
 }
+// Every launched token keeps a worker process of about 90 MB and spends from the operator's reserve. Past the limit new
+// launches wait, so the tokens already here keep getting their payouts.
+export function launchPlaces(jobs, env = process.env, now = Date.now()) {
+  const limit = Number(env.HALVE_MAX_TOKENS || 25);
+  if (!Number.isSafeInteger(limit) || limit < 0) throw Error("Invalid token limit");
+  const taken = jobs.filter((j) => !j.ownCoin && (j.state === "complete" || now - j.created < 3600000)).length;
+  return Math.max(0, limit - taken);
+}
 export function collectionLimits(env = process.env) {
   const threshold = BigInt(env.MIN_CLAIM_LAMPORTS || "1000000");
   const manual = BigInt(env.MIN_MANUAL_CLAIM_LAMPORTS || "100000");

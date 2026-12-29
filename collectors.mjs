@@ -18,6 +18,7 @@ export function createCollectors(root, {
 } = {}) {
   const entries = new Map();
   function ensure(job) {
+    if (job.ownCoin) return;
     if ((!localOwner && env.HALVE_MAINNET !== "enabled") ||
         !eligiblePool(job, localOwner, allowed)) return;
     const previous = entries.get(job.id);

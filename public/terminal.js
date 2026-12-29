@@ -13,7 +13,7 @@ const up = "#2ee3ac",
   blue = "#69beff";
 import { compact, fmt, price, usdPrice, ext, options, short } from "./terminal-format.js";
 import { mountTape } from "./tape.js";
-import { displayClock, watchSeconds, epochAt, dollars, capStep, capLabel, paddedAxis } from "./live.js";
+import { displayClock, watchSeconds, epochAt, feeAt, dollars, capStep, capLabel, paddedAxis } from "./live.js";
 import { connected, activeProvider } from "./app.js";
 import { sellAmount, parseShortcuts } from "./live.js";
 import { signSwap, swapSignature } from "./sign.js";
@@ -39,6 +39,13 @@ function tradePanel(symbol) {
  <button class="primary" id="getQuote"></button>
  <div id="swapStatus" role="status"></div><div id="swapReceipt" role="status"></div>
  </div></article>`;
+}
+// The fee wallet and the creator are paid by Meteora's programs, so there is nothing for this site to sign or split.
+function marketPanel(symbol, mint) {
+  return `<article class="tradeBox"><h2>${icon("arrow-up-right")}Trade ${symbol}<small>${cluster.toUpperCase()}</small></h2>
+ <div class="order"><p class="hint">Trades of this token go through Solana exchanges. Check the full address there before you buy.</p>
+ <button class="fullMint" type="button" data-copy="${esc(mint)}" title="Copy mint"><span>${esc(mint)}</span>${icon("copy")}</button>
+ <a class="primary outTrade" href="https://jup.ag/tokens/${encodeURIComponent(mint)}" target="_blank" rel="noopener noreferrer">Trade on Jupiter ↗</a></div></article>`;
 }
 function bindQuote(root, id, symbol, mint, archive, onFill) {
   const find = (s) => root.querySelector(s),
@@ -728,6 +735,7 @@ export function mountToken(root, t, plan, records) {
   const archive = t.archived,
     symbol = esc(t.symbol),
     id = t.id,
+    fixed = t.fixed,
     policy = t.policy || plan.policy;
   const logo = esc(
     t.official ? "/tilted.svg" : t.thumbnail || "/placeholder.svg",
@@ -788,7 +796,7 @@ export function mountToken(root, t, plan, records) {
  <div class="plot"></div>
  <div class="plotDetails"><a target="_blank" rel="noopener" href="https://www.tradingview.com/" title="TradingView Lightweight Charts™ © 2026 TradingView, Inc.">TradingView Lightweight Charts™ ↗</a></div>
  <div class="curveState"></div></article>
- ${tradePanel(symbol)}
+ ${fixed ? marketPanel(symbol, plan.mint) : tradePanel(symbol)}
  <article class="tape" aria-label="Market activity"></article>
  <article class="scheduleCard"><h2>${icon("clock")}Creator fees</h2><div class="feeBody"><section class="eraClock">
    <div></div><strong></strong><time role="timer"></time><progress></progress></section>
@@ -831,7 +839,7 @@ export function mountToken(root, t, plan, records) {
     void load();
     void refreshStats();
   }
-  const releaseOrder = bindQuote(root, id, symbol, plan.mint, archive, addFill);
+  const releaseOrder = fixed ? () => {} : bindQuote(root, id, symbol, plan.mint, archive, addFill);
   let swaps = archive ? t.market : [],
     truncated = false, indexedRanking = false, statsFailed = false,
     stopped = false,
@@ -863,11 +871,37 @@ export function mountToken(root, t, plan, records) {
   }
   function tick(time) {
     const era = epochAt(policy, plan.start, time / 1000);
-    if (era.index !== liveEra) renderSchedule(era);
+    if (fixed || era.index !== liveEra) renderSchedule(era);
     else showEra(era);
     tape.tick(time);
   }
   let chosen = null;
+  // The team halves this token by hand. Show the plan, who is paid on chain, and where to check it.
+  function manualSchedule(era) {
+    const graduated = t.market?.at(-1)?.stage === "DAMM v2";
+    const fee = graduated ? fixed.afterBps : feeAt(fixed, plan.start, now() / 1000);
+    const key = [era.index, chosen, fee, graduated].join(":");
+    if (key === scheduleKey) return;
+    scheduleKey = key;
+    const view = chosen ?? era.index, share = era.portion(view);
+    const row = (k, v) => "<div><span>" + k + "</span><b>" + v + "</b></div>";
+    const pct = (n) => fmt(n, 4) + "%";
+    const creator = graduated ? fixed.creatorAfterPct : fixed.creatorPct;
+    const wallet = (name, address, part) => row(name + " · " + ext("address", address, esc(short(address))), part + "%");
+    find(".eraDetail").innerHTML =
+      '<div class="eraTabs">' + Array.from({ length: era.length }, (_, i) =>
+        '<button data-era="' + i + '" aria-current="' + (i === era.index ? "step" : "false") + '" aria-pressed="' + (view === i) +
+        '" title="' + (i === era.index ? "Current era" : "Preview era " + i) + '">E' + i + "</button>").join("") + "</div>" +
+      row((chosen === null ? "Planned" : "E" + view) + " creator share", pct(share)) +
+      row("Floor · every " + (policy.interval % 3600 ? policy.interval / 60 + " min" : policy.interval / 3600 + " h"), pct(policy.floorBps / 100)) +
+      row("Back to the token", pct(100 - share)) +
+      '<div class="splitStrip"><i style="width:' + share + '%"></i><i style="width:' + (100 - share) + '%"></i></div>' +
+      '<p class="hint manualNote"><b>Done by hand.</b> The team claims the fees, pays them out by this plan and posts the transactions on ' +
+      '<a href="https://x.com/halvedotfun" target="_blank" rel="noopener noreferrer">X ↗</a>. No program enforces it.</p>' +
+      row("Trading fee now", fee / 100 + "%" + (fixed.dynamic && !graduated ? " + volatility" : "")) +
+      wallet("Paid to creator", plan.creator, creator) +
+      wallet("Paid to HALVE", fixed.feeWallet, 100 - creator);
+  }
   function refresh() {
     const points = t.market || [],
       { last, change, cap, volume } = summary(points, swaps, archive);
@@ -884,7 +918,7 @@ export function mountToken(root, t, plan, records) {
     const money = (sol) => sol == null ? "—" : fx ? dollars(sol,fx) : compact(sol) + " SOL";
     const buy = t.buyFeeBps ?? t.feeBps ?? plan.buyFeeBps ?? plan.feeBps;
     const sell = t.sellFeeBps ?? t.feeBps ?? plan.sellFeeBps ?? plan.feeBps;
-    const tax = graduated ? "1% / 1%" : Number.isInteger(buy) && Number.isInteger(sell) ? buy/100 + "% / " + sell/100 + "%" : "—";
+    const tax = fixed ? (graduated ? fixed.afterBps : feeAt(fixed, plan.start, now() / 1000)) / 100 + "%" : graduated ? "1% / 1%" : Number.isInteger(buy) && Number.isInteger(sell) ? buy/100 + "% / " + sell/100 + "%" : "—";
     const poolValue = graduated ? (stats.stage === stage ? stats.liquidity : null) : reserve;
     const info = (partial || error) && !archive;
     const day = volume24h ?? volume;
@@ -896,7 +930,7 @@ export function mountToken(root, t, plan, records) {
       metric("Liquidity",money(poolValue),graduated ? "Both DAMM v2 vault balances at spot" : "SOL reserve on the curve") +
       metric(archive ? "Range vol" : "24h Vol", loading || (info && !swaps.length && volume24h == null) ? "—" : (info ? "≥ " : "") + money(day),info ? "Incomplete history" : "Confirmed and finalized swaps") +
       metric("Holders",fmt(stats.holders,0),"Unique funded owners outside the pool vaults") +
-      metric("Total Taxes",tax,"HALVE buy / sell · " + stage);
+      metric(fixed ? "Trading fee" : "Total Taxes",tax,(fixed ? "Before the volatility part · " : "HALVE buy / sell · ") + stage);
     find(".curveState").innerHTML =
       "<div><span>Curve reserve <b>" +
       (reserve == null ? "—" : fmt(reserve)) +
@@ -919,6 +953,7 @@ export function mountToken(root, t, plan, records) {
   let scheduleKey;
   function renderSchedule(era) {
     showEra(era);
+    if (fixed) return manualSchedule(era);
     const key = era.index + ":" + chosen;
     if (key !== scheduleKey) {
       scheduleKey = key;

@@ -3075,3 +3075,49 @@ footer.about {
 .review .actions {align-items:center}
 .review .actions button:last-child {margin-left:auto}
 .resumeReview .actions button {padding:9px 12px}
+.coinRow {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 20px;
+  background: #0e1621d9;
+  border: 1px solid var(--line);
+}
+.coinRow > * {
+  padding: 9px 13px;
+}
+.coinRow b {
+  color: #ffcf50;
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.coinRow button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  border-inline: 1px solid var(--line);
+  box-shadow: none;
+  color: white;
+  font: 13px M, monospace;
+}
+.coinRow button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.coinRow button i {
+  flex-shrink: 0;
+}
+.coinRow a {
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+@media (max-width: 620px) {
+  .coinRow > * {
+    padding: 9px;
+  }
+}

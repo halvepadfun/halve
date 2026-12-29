@@ -46,6 +46,9 @@ export function scheduleBounds(initial, floor) {
   const lastIndex = Math.max(3, floorEpoch + 1);
   return { floorEpoch, lastIndex, length: Number.isFinite(lastIndex) ? lastIndex + 1 : 8 };
 }
+// A token on a config of its own: the trading fee in basis points at a given second.
+export const feeAt = (f, start, time) =>
+  f.startBps - f.stepBps * Math.min(f.periods, Math.max(0, Math.floor((time - start) / f.every)));
 export function epochAt(policy, start, time) {
   const { lastIndex, length } = scheduleBounds(policy.initialBps, policy.floorBps);
   const elapsed = Math.max(0, Math.floor(time) - start),

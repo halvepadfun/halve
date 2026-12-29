@@ -44,7 +44,8 @@ It should print `HALVE closed launch verified`. Node listens on `127.0.0.1:4174`
 | `HALVE_KEY_FILE` | The operator key. Keys of every launch are derived from it. |
 | `HALVE_CREATORS` | Wallets allowed to launch, separated by commas. `public` opens it to everyone; each launch spends from the operator's reserve. |
 | `PINATA_JWT` | Uploads images and metadata to IPFS |
-| `HALVE_OFFICIAL_MINT` | The only mint shown as the official launch |
+| `HALVE_OFFICIAL_MINT` | HALVE's own coin. The only mint marked as the official launch, and the address on the front page |
+| `HALVE_MAX_TOKENS` | How many launched tokens the server serves, 25 by default. Each one keeps a worker process of about 90 MB. |
 | `MIN_CLAIM_LAMPORTS` | How much has to build up before fees are collected |
 
 ## Before turning it on
