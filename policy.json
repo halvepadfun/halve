@@ -1,0 +1,10 @@
+{
+  "interval": 80,
+  "initialBps": 6000,
+  "floorBps": 2000,
+  "burnBps": 5000,
+  "lpBps": 3000,
+  "holderBps": 2000,
+  "top": 2,
+  "exclude": []
+}

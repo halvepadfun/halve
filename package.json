@@ -1,0 +1,39 @@
+{
+  "name": "halve",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test split.test.mjs site.test.mjs mainnet.test.mjs production.test.mjs platform.test.mjs ops/rpc-probe.test.mjs ops/configure-pinata.test.mjs",
+    "verify": "node verify.mjs",
+    "devnet": "node cycle.mjs",
+    "local": "node cycle.mjs --local",
+    "watch": "node worker.mjs --watch",
+    "once": "node worker.mjs --until-one",
+    "start": "node server.mjs",
+    "rpc:check": "node ops/rpc-check.mjs",
+    "setup:mainnet": "node setup-mainnet.mjs",
+    "mainnet": "node --env-file=.env.mainnet server.mjs",
+    "simulate:mainnet": "node simulate-mainnet.mjs --local",
+    "sandbox": "node sandbox.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.0",
+    "@fontsource/space-grotesk": "^6.0.0",
+    "@meteora-ag/cp-amm-sdk": "^2.0.1",
+    "@meteora-ag/dynamic-bonding-curve-sdk": "^3.0.1",
+    "@solana-program/system": "0.16.0",
+    "@solana-program/token-2022": "0.20.2",
+    "@solana/kit": "^8.7.0",
+    "@solana/web3.js": "^1.99.0",
+    "lightweight-charts": "^5.4.0",
+    "lucide-static": "^1.96.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "gifenc": "^1.0.3"
+  },
+  "type": "module"
+}

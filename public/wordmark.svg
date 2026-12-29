@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="147" height="39" viewBox="0 0 49 13" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="face" x2="0" y2="100%">
+      <stop stop-color="#fffbd7"/><stop offset=".111" stop-color="#fffbd7"/>
+      <stop offset=".112" stop-color="#ffeb74"/><stop offset=".44" stop-color="#ffdf4d"/>
+      <stop offset=".445" stop-color="#ffcc25"/><stop offset=".775" stop-color="#ffbd13"/>
+      <stop offset=".78" stop-color="#f8950b"/><stop offset="1" stop-color="#f8950b"/>
+    </linearGradient>
+    <path id="letters" fill-rule="evenodd" d="M1 1h3v3h2V1h3v9H6V7H4v3H1z
+      M11 2h1V1h6v1h1v8h-3V7h-2v3h-3z M14 3v2h2V3z
+      M21 1h3v6h4v3h-7z
+      M29 1h3v5h2V1h3v6h-1v1h-1v1h-1v1h-2V9h-1V8h-1V7h-1z
+      M39 1h9v2h-6v1h5v2h-5v1h6v3h-9z"/>
+  </defs>
+  <g fill="#201321" stroke="#180f1f" stroke-width="2">
+    <use href="#letters"/><use href="#letters" y="2"/>
+  </g>
+  <use href="#letters" y="2" fill="#9a440b"/>
+  <use href="#letters" y="1" fill="#d16608"/>
+  <use href="#letters" fill="url(#face)"/>
+</svg>

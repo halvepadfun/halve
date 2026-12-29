@@ -1,0 +1,12 @@
+name: Something is wrong
+description: A bug on the site or in the code
+body:
+  - type: markdown
+    attributes: { value: "For a vulnerability use a [private report](https://github.com/halvepadfun/halve/security/advisories/new). Never paste a seed phrase or a private key." }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected, what you saw. A link or a transaction helps." }
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes: { label: Browser and wallet, placeholder: "Chrome, Phantom" }

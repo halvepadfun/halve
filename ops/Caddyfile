@@ -1,0 +1,7 @@
+# Replace both this name and HALVE_ORIGIN with the domain you control.
+launch.example.org {
+    request_body {
+        max_size 2MB
+    }
+    reverse_proxy 127.0.0.1:4174
+}

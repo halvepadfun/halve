@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en" data-sandbox>
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>HALVE • Solana Launchpad</title
+  ><link rel="preload" href="/flip.svg" as="image" /><link
+    rel="icon"
+    href="/coin.svg"
+  /><link rel="stylesheet" href="/style.css" /><link
+    rel="stylesheet"
+    href="/terminal.css"
+  />
+  <link rel="stylesheet" href="/controls.css" />
+  <body>
+    <canvas id="snowfall" aria-hidden="true"></canvas>
+    <div class="boot" aria-hidden="true"><div class="coin"></div></div>
+    <header>
+      <div class="wrap bar">
+        <a href="/" class="brand"
+          ><span aria-hidden="true" class="logoCoin"></span
+          ><span class="wordmark">HALVE</span></a
+        >
+        <nav id="nav"></nav>
+        <div class="links">
+          <button
+            type="button"
+            id="snowSwitch"
+            aria-label="Snowfall"
+            aria-pressed="false"
+          >
+            <i data-i="snowflake"></i>
+          </button>
+          <a
+            href="https://github.com/halvepadfun/halve" target="_blank" rel="noopener noreferrer"
+            title="GitHub · HALVE source code"
+            aria-label="GitHub · HALVE source code"
+            ><i data-i="github"></i></a
+          ><a href="https://x.com/halvedotfun" target="_blank" rel="noopener noreferrer" title="HALVE on X" aria-label="HALVE on X">𝕏</a
+          ><button id="wallet" title="Connect wallet">
+            <i data-i="wallet"></i>Connect wallet
+          </button>
+        </div>
+      </div>
+    </header>
+    <div role="status" id="walletNotice"></div>
+    <main class="wrap">
+      <section id="launch">
+        <div class="hero">
+          <h1>Launch a token.<br /><b>Halve your share.</b></h1>
+          <p>
+            Set a creator fee schedule. Route the rest to buybacks,<br />
+            liquidity and holder rewards.
+          </p>
+        </div>
+        <div class="grid maker">
+          <aside>
+            <article>
+              <h2><i data-i="layers"></i>Token preview</h2>
+              <div class="identity">
+                <button
+                  type="button"
+                  aria-label="Flip preview coin"
+                  id="avatar"
+                  class="default"
+                >
+                  <img alt="" src="/placeholder.svg" />
+                </button>
+                <h3 id="tokenName"></h3>
+                <b id="ticker"></b>
+                <p id="tokenDescription" hidden></p>
+              </div>
+              <div class="inside" id="preview"></div>
+            </article>
+          </aside>
+          <div class="editor">
+            <article>
+              <h2>
+                <i data-i="rocket"></i>Launch console <small>01 / 03</small>
+              </h2>
+              <div id="launchStatus" class="launchStatus" role="status" hidden></div>
+              <div class="tabs"></div>
+              <form id="form" autocomplete="off">
+                <section id="fields"></section>
+                <div id="error"></div>
+                <div class="row end">
+                  <button type="button" class="back">Back</button
+                  ><button class="primary" id="next"></button>
+                </div>
+              </form>
+            </article>
+            <article>
+              <h2><i data-i="layers"></i>Fee routing</h2>
+              <div id="routes" class="inside"></div>
+            </article>
+          </div>
+        </div>
+        <section id="explore" aria-labelledby="catalogTitle">
+          <div class="catalogHead">
+            <h2 id="catalogTitle"><i data-i="compass"></i>Explore tokens</h2>
+            <small><em></em>SOLANA DEVNET</small>
+          </div>
+          <div id="featured" hidden></div>
+          <div class="tools">
+            <div class="filters" role="group" aria-label="Pool type">
+              <button aria-pressed="true" data-stage="All">All</button>
+              <button aria-pressed="false" data-stage="DBC">DBC</button>
+              <button aria-pressed="false" data-stage="DAMM v2">DAMM v2</button>
+            </div>
+            <input
+              id="findToken"
+              autocomplete="off"
+              type="search"
+              aria-label="Find a token"
+              placeholder="Search by name, ticker or mint address"
+            />
+            <select id="sortTokens" aria-label="Sort tokens">
+              <option value="recent">Most recent</option>
+              <option value="cap">Market cap</option>
+            </select>
+          </div>
+          <div id="catalogStatus" role="status"></div>
+          <div id="results"></div>
+        </section>
+      </section>
+      <section id="page" hidden></section>
+      <footer class="about">
+        <div>
+          <a href="/" class="footLogo"
+            ><img src="/coin.svg" width="36" height="36" alt="" />HALVE</a
+          >
+          <p>
+            Launch on Solana with a creator fee that halves over time. Route the
+            rest to buybacks, liquidity and holder rewards.
+          </p>
+        </div>
+        <div>
+          <strong>Launchpad</strong><a href="/explore">Explore tokens</a
+          ><a href="/simulator">Simulator</a><a href="/how">How it works</a>
+        </div>
+        <div>
+          <strong>Resources</strong><a href="/docs">Docs</a
+          ><a href="https://github.com/halvepadfun/halve" target="_blank" rel="noopener noreferrer">Source code ↗</a><a href="https://x.com/halvedotfun" target="_blank" rel="noopener noreferrer">X ↗</a>
+        </div>
+        <div class="footStrip">
+          <span><em></em> SOLANA DEVNET</span><span>METEORA DBC → DAMM V2</span
+          ><span>TEST TOKENS · NO CASH VALUE</span>
+        </div>
+      </footer>
+    </main>
+    <dialog id="modal"></dialog>
+    <noscript>Enable JavaScript to use HALVE.</noscript>
+    <script defer src="/solana.js"></script>
+    <script type="module" src="/controls.js"></script>
+    <script type="module" src="/pages.js"></script>
+  </body>
+</html>
