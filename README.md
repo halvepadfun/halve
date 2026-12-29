@@ -5,8 +5,10 @@ A Solana launchpad where the creator's cut of the fees halves on a schedule, and
 
 <p align="center"><a href="https://halvepad.fun">Site</a> &nbsp;·&nbsp; <a href="https://halvepad.fun/simulator">Simulator</a> &nbsp;·&nbsp; <a href="https://halvepad.fun/docs">Docs</a> &nbsp;·&nbsp; <a href="https://x.com/halvedotfun">X</a> &nbsp;·&nbsp; <a href="MAINNET.md">Money flow</a></p>
 
+<p align="center"><b>$HALVE</b> on Solana: <a href="https://solscan.io/token/B3wuWt5QqVVTToRCwaMZfe3CXxU7fys7CYsEnDRnspDC"><code>B3wuWt5QqVVTToRCwaMZfe3CXxU7fys7CYsEnDRnspDC</code></a></p>
+
 > [!IMPORTANT]
-> **Pre-launch.** Token creation and trading on [halvepad.fun](https://halvepad.fun) are switched off; the calculator and the simulator work. The service has not had an independent audit. No official HALVE token has been published. If there is one, its address will be on the site and in this file, so do not trust a ticker.
+> **$HALVE is live; launching your own token is not open yet.** The calculator and the simulator on [halvepad.fun](https://halvepad.fun) work. The service has not had an independent audit. The address above is the only official one: compare it in full and do not trust a ticker.
 
 ## How it works
 
