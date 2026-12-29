@@ -1,0 +1,27 @@
+name: tests
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts
+      # Three tests read Meteora accounts through a Solana RPC, and the public one turns shared runners away. `npm test` runs them all.
+      - name: Tests that need no network
+        run: >
+          node --test
+          --test-skip-pattern="Phantom batch binds both"
+          --test-skip-pattern="both test launch steps arrive partially signed"
+          --test-skip-pattern="custom owner schedule and name-only metadata"
+          split.test.mjs site.test.mjs mainnet.test.mjs production.test.mjs platform.test.mjs ops/rpc-probe.test.mjs ops/configure-pinata.test.mjs
+      - name: The site starts closed and hides private files
+        run: |
+          node server.mjs & sleep 4
+          node ops/check-closed.mjs
